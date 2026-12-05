@@ -1,0 +1,48 @@
+{
+  "name": "leswa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.16.0 <23"
+  },
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "dev:api": "npm run dev -w @leswa/api",
+    "dev:web": "npm run dev -w @leswa/web",
+    "dev:ui-live": "tsx scripts/live-ui-server.ts",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f db",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:check": "tsx scripts/check-schema.ts",
+    "db:load-providers": "tsx scripts/load-providers.ts",
+    "db:remote-check": "tsx scripts/db-remote-check.ts",
+    "audio:pregenerate": "tsx scripts/pregenerate-audio.ts",
+    "smoke:addis": "tsx scripts/smoke-addis.ts",
+    "build": "npm run build -w @leswa/web && npm run build -w @leswa/api",
+    "start": "node apps/api/dist/index.js",
+    "test": "npm run test -w @leswa/api && npm run test -w @leswa/web",
+    "test:assistant": "tsx scripts/assistant-questions.ts",
+    "assistant:risky": "tsx scripts/risky-questions.ts",
+    "test:e2e": "playwright test",
+    "telegram:setup": "tsx scripts/telegram-setup.ts",
+    "telegram:check": "tsx scripts/telegram-check.ts",
+    "typecheck": "tsc -p apps/api/tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

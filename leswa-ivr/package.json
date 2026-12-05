@@ -1,0 +1,25 @@
+{
+  "name": "leswa-ivr",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "audio": "node --env-file-if-exists=.env scripts/generate-audio.mjs"
+  },
+  "dependencies": {
+    "addisai": "^0.15.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "@tailwindcss/vite": "^4.1.14",
+    "@vitejs/plugin-react": "^5.0.4",
+    "mpg123-decoder": "^1.0.3",
+    "tailwindcss": "^4.1.14",
+    "vite": "^7.1.9"
+  }
+}

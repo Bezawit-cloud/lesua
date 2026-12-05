@@ -1,0 +1,52 @@
+# Render Blueprint: one free web service. The API serves the built web app.
+# Every value is set in the Render dashboard; this file never holds a secret.
+services:
+  - type: web
+    name: lesua
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        sync: false
+      - key: PORT
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: REPORT_ENC_KEY
+        sync: false
+      - key: SERVER_SECRET
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: AI_PROVIDER
+        sync: false
+      - key: LIVE_AI
+        sync: false
+      - key: ADDIS_API_KEY
+        sync: false
+      - key: ADDIS_BASE_URL
+        sync: false
+      - key: ALLOW_DRAFT_KNOWLEDGE
+        sync: false
+      - key: COMMUNITY_WRITE_ENABLED
+        sync: false
+      - key: BINAWKEW_ROTATION
+        sync: false
+      - key: ALLOW_LEGAL_DRAFT_CARDS
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      - key: MINI_APP_URL
+        sync: false
+      - key: VITE_QUICK_EXIT_URL
+        sync: false

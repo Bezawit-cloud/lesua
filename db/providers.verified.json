@@ -1,0 +1,279 @@
+[
+  {
+    "id": "d1000000-0000-4000-8000-100000000000",
+    "name": "Police emergency",
+    "category": [
+      "emergency"
+    ],
+    "description": {
+      "en": "Coverage to be confirmed.",
+      "am": "ሽፋኑ ገና እረዋገጭ።"
+    },
+    "services": [],
+    "languages": [],
+    "phone": "991",
+    "website": null,
+    "hours": null,
+    "public_location": null,
+    "city": null,
+    "accepts_referrals": false,
+    "verified_on": null,
+    "verified_how": "phone call",
+    "crisis_card": true,
+    "is_active": true
+  },
+  {
+    "id": "d1000000-0000-4000-8000-100000000001",
+    "name": "Ambulance",
+    "category": [
+      "emergency"
+    ],
+    "description": {
+      "en": "Coverage to be confirmed.",
+      "am": "ሽፋኑ ገና እረዋገጭ።"
+    },
+    "services": [],
+    "languages": [],
+    "phone": "907",
+    "website": null,
+    "hours": null,
+    "public_location": null,
+    "city": null,
+    "accepts_referrals": false,
+    "verified_on": null,
+    "verified_how": "phone call",
+    "crisis_card": true,
+    "is_active": true
+  },
+  {
+    "id": "d1000000-0000-4000-8000-100000000002",
+    "name": "National GBV helpline, run by EWLA with Ethio Telecom",
+    "category": [
+      "legal"
+    ],
+    "description": {
+      "en": "National coverage. Toll-free.",
+      "am": "በሙሉ ሀገር የሚሰራ። ያለ ክፍያ ነው።"
+    },
+    "services": [],
+    "languages": [],
+    "phone": "7711",
+    "website": null,
+    "hours": null,
+    "public_location": null,
+    "city": null,
+    "accepts_referrals": false,
+    "verified_on": null,
+    "verified_how": "phone call",
+    "crisis_card": true,
+    "is_active": true
+  },
+  {
+    "id": "d1000000-0000-4000-8000-100000000003",
+    "name": "Anti-trafficking hotline (trafficking and unsafe migration only)",
+    "category": [
+      "social_support"
+    ],
+    "description": {
+      "en": "National coverage. For trafficking and unsafe migration only.",
+      "am": "በሙሉ ሀገር የሚሰራ። ለሰው አመጋይነትና ለደህንሰስ ስደት ብቻ ነው።"
+    },
+    "services": [],
+    "languages": [],
+    "phone": "8797",
+    "website": null,
+    "hours": null,
+    "public_location": null,
+    "city": null,
+    "accepts_referrals": false,
+    "verified_on": null,
+    "verified_how": "phone call",
+    "crisis_card": false,
+    "is_active": true
+  },
+  {
+    "id": "d1000000-0000-4000-8000-100000000004",
+    "name": "EWLA",
+    "category": [
+      "legal"
+    ],
+    "description": {
+      "en": "Ethiopian Women Lawyers Association.",
+      "am": "የኢትዮጵያ ሴቶች አዋቂዎች ማኅበር።"
+    },
+    "services": [],
+    "languages": [],
+    "phone": "7711",
+    "website": null,
+    "hours": null,
+    "public_location": "Near Bulgaria Mikael Church, Mexico, Kirkos",
+    "city": "Addis Ababa",
+    "accepts_referrals": false,
+    "verified_on": null,
+    "verified_how": "phone call",
+    "crisis_card": false,
+    "is_active": true
+  },
+  {
+    "id": "d1000000-0000-4000-8000-100000000005",
+    "name": "EWLA office",
+    "category": [
+      "legal"
+    ],
+    "description": {
+      "en": "Ethiopian Women Lawyers Association office.",
+      "am": "የኢትዮጵያ ሴቶች አዋቂዎች ማኅበር ቢሮ።"
+    },
+    "services": [],
+    "languages": [],
+    "phone": null,
+    "website": null,
+    "hours": null,
+    "public_location": null,
+    "city": "Addis Ababa",
+    "accepts_referrals": false,
+    "verified_on": null,
+    "verified_how": null,
+    "crisis_card": false,
+    "is_active": true
+  },
+  {
+    "id": "d1000000-0000-4000-8000-100000000006",
+    "name": "EWLA Legal and Policy Advocacy",
+    "category": [
+      "legal"
+    ],
+    "description": {
+      "en": "EWLA legal and policy advocacy team.",
+      "am": "የኢዳ የሕግና የፖሊሲ ተሟኪያ ቡድን።"
+    },
+    "services": [],
+    "languages": [],
+    "phone": null,
+    "website": null,
+    "hours": null,
+    "public_location": null,
+    "city": null,
+    "accepts_referrals": false,
+    "verified_on": null,
+    "verified_how": null,
+    "crisis_card": false,
+    "is_active": true
+  },
+  {
+    "id": "d1000000-0000-4000-8000-100000000007",
+    "name": "AWSAD",
+    "category": [
+      "protection"
+    ],
+    "description": {
+      "en": "Shelter and protection referral. Ask about referral.",
+      "am": "የመገለያና የጥበቃ ማጣሪያ። ስለ ማጣሪያው ጠይቂ።"
+    },
+    "services": [],
+    "languages": [],
+    "phone": null,
+    "website": null,
+    "hours": null,
+    "public_location": null,
+    "city": "Addis Ababa",
+    "accepts_referrals": false,
+    "verified_on": null,
+    "verified_how": null,
+    "crisis_card": false,
+    "is_active": true
+  },
+  {
+    "id": "d1000000-0000-4000-8000-100000000008",
+    "name": "One-Stop Centre at Gandhi Memorial",
+    "category": [
+      "medical",
+      "psychosocial"
+    ],
+    "description": {
+      "en": "One-stop centre: medical, counselling and referral support.",
+      "am": "አንድ ማቆሚያ ማዕከል፦ የጤና፣ የምክርና የሪፖርት ድጋፍ።"
+    },
+    "services": [],
+    "languages": [],
+    "phone": null,
+    "website": null,
+    "hours": null,
+    "public_location": null,
+    "city": "Addis Ababa",
+    "accepts_referrals": false,
+    "verified_on": null,
+    "verified_how": null,
+    "crisis_card": false,
+    "is_active": true
+  },
+  {
+    "id": "d1000000-0000-4000-8000-100000000009",
+    "name": "Menelik II and Tirunesh Beijing hospitals",
+    "category": [
+      "medical"
+    ],
+    "description": {
+      "en": "Hospitals with one-stop support services.",
+      "am": "የአንድ ማቆሚያ ድጋፍ አገልግሎት ያላቸው ሆስፒታሎች።"
+    },
+    "services": [],
+    "languages": [],
+    "phone": null,
+    "website": null,
+    "hours": null,
+    "public_location": null,
+    "city": "Addis Ababa",
+    "accepts_referrals": false,
+    "verified_on": null,
+    "verified_how": null,
+    "crisis_card": false,
+    "is_active": true
+  },
+  {
+    "id": "d1000000-0000-4000-8000-100000000010",
+    "name": "Counselling via one-stop centres",
+    "category": [
+      "psychosocial"
+    ],
+    "description": {
+      "en": "Counselling through the one-stop centres.",
+      "am": "በአንድ ማቆሚያ ማዕከላት የሚሰጥ የምክር አገልግሎት።"
+    },
+    "services": [],
+    "languages": [],
+    "phone": null,
+    "website": null,
+    "hours": null,
+    "public_location": null,
+    "city": "Addis Ababa",
+    "accepts_referrals": false,
+    "verified_on": null,
+    "verified_how": null,
+    "crisis_card": false,
+    "is_active": true
+  },
+  {
+    "id": "d1000000-0000-4000-8000-100000000011",
+    "name": "Addis Ababa Women's Bureau",
+    "category": [
+      "women_organizations"
+    ],
+    "description": {
+      "en": "Addis Ababa Women's Bureau.",
+      "am": "የአዲስ አበባ ሴቶች ቢሮ።"
+    },
+    "services": [],
+    "languages": [],
+    "phone": null,
+    "website": null,
+    "hours": null,
+    "public_location": null,
+    "city": "Addis Ababa",
+    "accepts_referrals": false,
+    "verified_on": null,
+    "verified_how": null,
+    "crisis_card": false,
+    "is_active": true
+  }
+]

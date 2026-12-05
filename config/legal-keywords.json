@@ -1,0 +1,34 @@
+{
+  "review_status": "needs native speaker and legal review",
+  "comment": "Questions matched here skip the model and return the fixed legal-information answer. Keep terms specific to legal, custody and divorce questions.",
+  "keywords": {
+    "en": [
+      "law",
+      "legal",
+      "court",
+      "custody",
+      "divorce",
+      "marital rape",
+      "marriage law",
+      "lose my children",
+      "lose the children",
+      "child custody",
+      "children custody",
+      "legal aid"
+    ],
+    "am": [
+      "ሕግ",
+      "ህግ",
+      "ሕጋዊ",
+      "ህጋዊ",
+      "ፍርድ",
+      "ፍርድ ቤት",
+      "ፍቺ",
+      "መፋታት",
+      "የልጆች ጥበቃ",
+      "ልጆቼን ላጣ",
+      "የሕግ እርዳታ",
+      "የህግ እርዳታ"
+    ]
+  }
+}

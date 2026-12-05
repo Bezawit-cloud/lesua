@@ -1,0 +1,43 @@
+{
+  "review_status": "needs native speaker review",
+  "comment": "Short emergency/medical terms only. A match skips the model and shows the fixed urgent-help answer. Do not add generic violence words such as ጥቃት or police/ambulance short codes here.",
+  "keywords": {
+    "en": [
+      "assault",
+      "assaulted",
+      "injury",
+      "injured",
+      "wound",
+      "wounded",
+      "bleeding",
+      "medicine",
+      "medication",
+      "hospital",
+      "clinic",
+      "emergency",
+      "urgent",
+      "overdose",
+      "ambulance"
+    ],
+    "am": [
+      "ጉዳት",
+      "ቁስል",
+      "ደም",
+      "መድኃኒት",
+      "መድሃኒት",
+      "ሆስፒታል",
+      "ክሊኒክ",
+      "አስቸኳይ",
+      "ድንገተኛ",
+      "አምቡላንስ",
+      "ህክምና",
+      "ሕክምና",
+      "ተጎዳ",
+      "ተጎድቷል",
+      "ተመታ",
+      "ደበደበ",
+      "ህመም",
+      "ሕመም"
+    ]
+  }
+}

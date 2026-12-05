@@ -1,0 +1,3 @@
+# Pre-generated fixed audio lives here, one directory per language.
+# The files are generated with scripts/pregenerate-audio.ts when live AI is on.
+# Do not commit user speech, transcripts or recordings.

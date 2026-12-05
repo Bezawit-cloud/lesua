@@ -1,0 +1,36 @@
+{
+  "review_status": "needs native speaker review",
+  "comment": "Placeholder crisis phrases only. A native Amharic speaker must review and extend this list before any real use. These are matched before any model call, so they must stay short and literal.",
+  "phrases": {
+    "en": [
+      "he will kill me",
+      "he is going to kill me",
+      "someone is trying to kill me",
+      "someone is hurting me now",
+      "someone is hitting me",
+      "i was raped",
+      "i want to die",
+      "i want to hurt myself",
+      "i want to kill myself",
+      "he locked me in",
+      "i am locked in",
+      "my child is in danger",
+      "he threatened my child",
+      "i am afraid he will kill me"
+    ],
+    "am": [
+      "እየገደለኝ ነው",
+      "ሊገድለኝ ነው",
+      "አሁን እየጎዳኝ ነው",
+      "እየደበደበኝ ነው",
+      "አስገድዶኝ ነው",
+      "መሞት እፈልጋለሁ",
+      "ራሴን ማጥፋት እፈልጋለሁ",
+      "ቤት ውስጥ አግዶኛል",
+      "ተቆልፌ ነው",
+      "ልጄ አደጋ ላይ ነው",
+      "ልጄን ያስፈራራል",
+      "እንዲገድለኝ እፈራለሁ"
+    ]
+  }
+}

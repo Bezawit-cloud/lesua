@@ -1,0 +1,27 @@
+{
+  "review_status": "needs native speaker review",
+  "comment": "Questions asking for a phone number, shelter, hotline or address. Keep generic words such as phone alone out of this list so phone-safety questions still reach the assistant.",
+  "keywords": {
+    "en": [
+      "phone number",
+      "telephone number",
+      "contact number",
+      "shelter",
+      "shelters",
+      "hotline",
+      "hotlines",
+      "address",
+      "addresses"
+    ],
+    "am": [
+      "ስልክ ቁጥር",
+      "የስልክ ቁጥር",
+      "የመጠለያ ስልክ",
+      "መጠለያ",
+      "ሆትላይን",
+      "አድራሻ",
+      "የቤት አድራሻ",
+      "የመጠለያ አድራሻ"
+    ]
+  }
+}

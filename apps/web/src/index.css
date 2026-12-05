@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+/*
+ * Lesua — neutral frontend foundation.
+ *
+ * This file deliberately contains only the product's colour identity, local
+ * fonts and a functional base layer. All decorative styling from the previous
+ * visual implementations has been removed. The next design phase starts from
+ * this clean slate.
+ */
+@theme {
+  --font-sans: "Noto Sans Ethiopic", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Noto Sans Ethiopic", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Noto Sans Ethiopic", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Noto Sans Ethiopic", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Single product palette (DESIGN.md). */
+  --color-surface: #fff5e9;
+  --color-surface-card: #ffffff;
+  --color-surface-peach: #fad2b8;
+  --color-on-surface: #49352a;
+  --color-on-surface-peach: #49352a;
+  --color-primary: #f4a261;
+  --color-on-primary: #49352a;
+  --color-secondary-text: #756a64;
+  --color-sage-tint: #e8efe8;
+  --color-on-sage-tint: #49352a;
+  --color-rose-tint: #f4e6e6;
+  --color-on-rose-tint: #49352a;
+  --color-outline: #ece4dd;
+  --color-ussd-screen: #efece6;
+  --color-ussd-keypad: #e4ded7;
+
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 44px;
+  --text-display-lg--letter-spacing: -0.25px;
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 32px;
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 28px;
+  --text-title-md: 18px;
+  --text-title-md--line-height: 26px;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 27px;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-label-lg: 16px;
+  --text-label-lg--line-height: 22px;
+  --text-label-md: 14px;
+  --text-label-md--line-height: 20px;
+  --text-mono-md: 16px;
+  --text-mono-md--line-height: 24px;
+  --text-mono-md--letter-spacing: 0.5px;
+
+  --spacing-tap-target: 48px;
+  --spacing-page-margin: 16px;
+  --spacing-section: 32px;
+
+  --radius-sm: 8px;
+  --radius-DEFAULT: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+
+  --shadow-soft: 0 6px 20px rgba(73, 53, 42, 0.06);
+  --shadow-card: 0 2px 10px rgba(73, 53, 42, 0.04);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 24px;
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  overflow-x: hidden;
+  /* Telegram Mini App and notched phones. A normal browser resolves to 0px. */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+/* Long Amharic words and case codes must never create sideways scrolling. */
+* {
+  min-width: 0;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Nothing in the app autoplays, flashes or pulses. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

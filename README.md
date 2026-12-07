@@ -1,59 +1,299 @@
-# Lesua
+# Lesua (ለሷ)
 
-A Telegram Mini App for confidential GBV support in Ethiopia. This repository is at **Milestone 4B: Ask Lesua**, the grounded assistant built on the Milestone 4A Addis adapter. Live AI is implemented but untested until a key exists; the app runs in mock mode by default. The knowledge entries are unreviewed drafts, and the incident-report pathway remains roadmap only.
+**Her pace. Her privacy. Her power.**
 
-Plan: [`plan.md`](./plan.md) (Revision 10).
+Lesua is a private support space for women in Ethiopia. It helps a woman understand her options, find support services, and send a support request only when she chooses to, with her consent for each recipient.
 
-## What exists now
+Lesua reaches women in two ways: a **Telegram Mini App** for smartphones, and a **keypad phone line (IVR)** for any phone with no app, no data and no Wi-Fi. **[▶ Try the Live IVR](https://leswa-ivr-r13s0g.freebuff.site/)**
 
-- `apps/web` — React + Vite + Tailwind, Amharic by default, language switcher (am, en, om preview, ti preview), bundled Noto Sans Ethiopic.
-- First-run flow: warm greeting, language choice, three promises with stubbed audio buttons, private-entry choice, one-time Telegram note, then home.
-- Cover mode: an ordinary jobs-and-learning screen with sample content labelled “Sample (demo)”. No safety controls appear on it. A long-press on the logo opens the PIN sheet; a wrong PIN closes silently and looks exactly like no PIN.
-- Safety layer on full screens: neutral **Close** quick exit, triple-tap on non-text areas, three Escape presses, a privacy chip, **Switch to cover**, and **Clear my session** with a one-tap confirmation.
-- Static crisis card reachable in one tap. It makes no AI call and is cached by a service worker so it opens offline. Numbers come only from providers marked `crisis_card = true` that also have `verified_on` and `verified_how`; until one exists the card shows the honest “numbers not yet verified” text.
-- Find Support directory: category and service-language filters, Amharic by default. A phone number and a Call button appear only for a provider with both `verified_on` and `verified_how`. Unverified providers show “Not yet verified” and no number. Shelters never show an address, only “ask about referral”. The simulated referral recipient is never listed.
-- Ask Lesua assistant: six topic tiles, voice and typed questions, a transcript preview, answers shown as text first with a manual Listen button, and at most two next actions. Crisis phrases are matched before any model call. Answers built from draft knowledge show **Draft content, not yet reviewed**.
-- USSD-style simulator at `/ussd-sim`: six feature-phone screens, digits only, in-memory sessions, and `channel = 'ussd'` referrals. It is a simulator only, not a live USSD service or operator integration. The link appears on the full home, never on the cover screen.
-- Synthetic community: Kagatemegn experiences and Amakirgni questions with example replies, demo posting/commenting, own-content delete, device-local hide/block, report reasons and an admin flags queue. There is no account or login; each browser gets a pseudonymous demo identity. Every post and reply is visibly labelled as synthetic.
-- Binawkew: one static home story card, a list of eight short story cards, detail views with a separately labelled motivation line, content-warning gates for Bogaletch/Jaha/Pelicot, and the manual Listen fallback. All cards are drafts with no rotation or timers.
-- Her Opportunities (browse side): twelve synthetic sample listings, overview tiles, job-board filters, device-only saved listings, a fee badge, a standing “never pay to apply” notice, and three-flags-then-hidden reporting. No partner listings and no partner names in the UI.
-- Static under-18 stop and Telegram honesty screens.
-- `apps/api` — Node + TypeScript + Hono, `GET /health`, mock and live Addis AI adapters, static serving of the built web app, and the Milestone 3A support-request backend:
-  - `POST /reports/submit`, `POST /reports/status`, `POST /reports/withdraw`
-  - in-memory `POST /reports/draft` and `PATCH /reports/:draft`
-  - `GET /providers?category=&lang=&crisis_card=1`
-  - `POST /assistant/message` (grounded answer, crisis card or no-match fallback)
-  - `POST /ussd` and `GET /ussd-sim` (six-screen USSD-style simulator; synthetic only)
-  - `GET /posts?type=&lang=`, `POST /posts`, `POST /posts/:id/comments`, `DELETE /posts/:id`, `DELETE /comments/:id` and `POST /flags` (pseudonymous demo community)
-  - `GET /cards/current` and `GET /cards?lang=` (read-only Binawkew story cards)
-  - `GET /opportunities?category=&q=&location=&remote=&experience=&employment_type=&education=&lang=`, `GET /opportunities/:id` and `POST /opportunities/flag` (read-only browse plus anonymous flagging)
-  - `POST /opportunity-submissions` and `GET /opportunity-submissions/status?ids=` (anonymous submission and status-only lookup)
-  - `GET /admin/opportunity-submissions`, `POST /admin/opportunity-submissions/:id/approve`, `POST /admin/opportunity-submissions/:id/reject`, `GET /admin/opportunities/flagged`, `POST /admin/opportunities/:id/restore` and `POST /admin/opportunities/:id/hide` (admin review queue behind the admin session)
-  - `POST /stt` (audio in, text out), `POST /tts` (text in, audio out), `GET /api/ai/status`
-  - admin login, simulated-referral inbox and community flags under `/admin`, with an `audit_log` row for every admin action
-  - per-referral AES-256-GCM payloads, PIN lockout, and in-memory rate limiting
-- `db/migrations/001_init.sql`, `002_provider_crisis_card.sql`, `003_community_content.sql`, `004_binawkew.sql`, `005_opportunities.sql` and `006_opportunity_submissions.sql` — the B4 schema, crisis-card flag, bilingual community content, open-flag deduplication, Binawkew card fields, bilingual opportunity fields and the submission language/indexes.
-- `db/seed.sql` — six providers (five placeholders plus one `Simulated Recipient (demo)`), all with no phone number and no verification, three synthetic reports, fifty unreviewed starter knowledge entries (twenty-five Amharic, twenty-five English), a synthetic community of ten posts, eight replies and six example members, sixteen Binawkew story rows plus twenty motivation rows, twelve synthetic Her Opportunities listings, six hackathon partners with `relationship_with_leswa = 'none'`, and one pending synthetic opportunity submission with `submitted_by = NULL`.
-- `db/providers.verified.json` — the verified provider list. It ships empty; `npm run db:load-providers` upserts it.
-- `config/crisis-phrases.json` — placeholder English and Amharic crisis phrases, marked for native-speaker review. Matching happens before retrieval or the model.
-- `config/emergency-keywords.json` — English and Amharic emergency/medical terms. A match returns the fixed urgent-help answer without a model call.
-- `config/legal-keywords.json` — legal, custody, divorce and law questions. A match returns the fixed legal-information answer without a model call.
-- `config/number-keywords.json` — phone-number, shelter, hotline and address questions. A match returns the fixed number-request answer without a model call.
-- `docs/KNOWLEDGE_TODO.md` — native-speaker, legal and safeguarding review needs for every starter entry.
-- `docs/RESEARCH_LIBRARY.md` and `docs/RESEARCH_EVIDENCE_TEMPLATE.csv` — the central GBV research index, priority sources, Drive structure and evidence-database fields.
-- `tests/assistant-questions.json` — twenty Amharic and English demo questions with their expected routing.
-- `scripts/` — migrations, seed, verified-provider loader, schema check, audio pre-generation, live smoke test and a dev launcher.
-- Tests: Vitest for api and web, Playwright for the browser against the production preview.
+Built for **Track 01: Reporting GBV & Accessing Support**, BRUH-ENAT Hackathon 2026 (theme: *"Her Safety, Our Innovation"*).
 
-No real survivor data, no real provider phone numbers, and no live AI calls are used anywhere in this milestone.
+> **Honest status:** this is a working prototype. Support requests go to a **simulated recipient**. Nothing is connected to police, a hospital, a shelter or any agency. All data is synthetic.
 
-## Prerequisites
+---
 
-- Node.js 20.19+ (tested on 24)
-- npm 10+
-- Docker with Compose (for local Postgres)
+## Try it
 
-## First run
+| What | Link |
+|---|---|
+| ☎ **Live IVR** (browser simulator, demo line 8091) | https://leswa-ivr-r13s0g.freebuff.site/ |
+| **Live Telegram bot / Mini App** | https://t.me/[your_bot_username] |
+| **GitHub repository** | https://github.com/Bezawit-cloud/lesua |
+| **Technical documentation** | [add link here] |
+
+
+**Quick demo (about 100 seconds):**
+1. Open the Mini App in Amharic and point at the **Close** button.
+2. Browse **Find Support** without calling anyone.
+3. Start one request, skip the story, read back the exact fields, and tap consent.
+4. Show the case code, then the same case in the simulated admin inbox and the status screen.
+5. Start a new draft, tap **Close**, and show that it is cleared.
+
+---
+
+## 1. The problem
+
+According to EDHS 2024–25 (as quoted in the track brief), 24% of women aged 15–49 have experienced physical violence and 8% sexual violence. Of those who experienced either, **58% neither sought help nor told anyone**.
+
+The gap is the journey between wanting help and receiving it. A woman may not know what services exist, may fear being sent from office to office, may not understand what a report does, and may be asked to tell her whole story before getting any help.
+
+**Lesua's answer:** she sees her options first, can browse services without starting a report, and sends a request only after reading exactly what would be shared with each recipient and tapping consent.
+
+## 2. How a woman reaches Lesua
+
+| Her situation | How she reaches Lesua | Status |
+|---|---|---|
+| Smartphone with data or Wi-Fi | Telegram Mini App, Amharic first, full feature set | Working prototype |
+| Any keypad phone, no data, no Wi-Fi, no app | IVR voice line: keypad only, prompts read aloud | Browser simulator today; not yet a live phone number |
+
+The same consent rules, privacy rules and synthetic-data rule apply on both.
+
+## 3. How Lesua answers Track 01
+
+| Track 01 requirement | What Lesua does | Status |
+|---|---|---|
+| Secure, confidential GBV reporting | A consent-based **support request**. Each recipient is a separate referral with its own consent record and its own AES-256-GCM encrypted payload. The report record has no user ID, no narrative and no contact column. She gets a case code and a private PIN, and can withdraw while the request is still "submitted". | Working, simulated recipient |
+| Connect survivors to legal, health, psychosocial and protection services | **Find Support** directory (category, language, city). **Get Help & Report** hub with the crisis card. **IVR** menus for medical, legal and psychological support. A call number appears only when the record has a logged confirmation. | Directory and crisis card working; most listings not yet verified |
+| AI assistant that guides where and how to seek help | **Ask Lesua**: typed or spoken questions, answered only from reviewed knowledge entries, with at most two next steps. Urgent, crisis, legal and number questions get fixed text and never reach the model. | Working; live Addis AI only when configured; knowledge entries are unreviewed drafts |
+| *Not built yet* | Formal incident reporting, a real agency handoff, a live referral partner. | Roadmap |
+
+---
+
+## 4. Telegram Mini App
+
+### First use and privacy
+- No login, no name, no phone number, and no permission prompt on the first screen.
+- Language first. **Amharic** is the default and **English** is complete. **Afaan Oromoo** and **Tigrinya** are previews with draft text.
+- Three promises, each with a Listen button. Audio starts only when she taps it.
+- **Private entry** is optional: a PIN plus a 4-second long press on the logo, or the long press only. A wrong PIN looks exactly like no PIN. There are no reminders.
+
+### Cover mode
+- Looks like an ordinary jobs-and-learning app, with sample content labelled "Sample (demo)".
+- No Close button, no privacy chip and no help or safety wording on cover screens.
+- Returns to cover after 60 seconds idle, or when the app goes to the background.
+
+### Safety controls on full screens
+- **Close** is a neutral quick exit. It stops audio and the microphone, clears the draft, the on-screen case code and session storage, then closes the Mini App. Triple tap on a non-text area and three Escape presses also work.
+- **Clear my session** and **Reset app** are the strong actions and wipe all local data after one confirmation.
+- A privacy sheet and a **Switch to cover** action are on every full screen.
+- A Telegram honesty screen explains chat history, archiving and muting.
+
+### Get Help & Report
+1. **Submit a Report**: a confidential support request (one pathway only).
+2. **Check reporting status**: case code and PIN.
+3. **Get Immediate Help**: the crisis card with confirmed emergency numbers (**991** police, **907** ambulance, **7711** GBV helpline). No AI call.
+
+### Support request, step by step
+1. **Needs:** one or more of medical, psychosocial, legal, protection, police information. Each need goes to its own recipient.
+2. **Optional details:** age group, language, contact way and time, short description. Every field can be skipped.
+3. **Under 18:** the adult request stops, child-protection information is shown, and nothing is stored.
+4. **Review:** a read-back of every answer, with the exact fields each recipient would receive.
+5. **Consent:** one explicit tap per recipient. Nothing is pre-ticked. If consent is not given for every recipient, nothing is sent.
+6. **PIN and recovery word:** only a hash of the recovery word is stored.
+7. **Result:** a case code with a plain explanation.
+
+**Status and withdraw:** case code and PIN show each referral's status. Withdraw works only while every referral is still "submitted". Five wrong PINs lock status and withdraw for 15 minutes (counter in memory, no IP stored).
+
+### Other features
+- **Find Support:** filters by category, service language and city. Phone numbers and Call buttons appear only for verified providers. Shelters never show an address.
+- **Ask Lesua:** typed or voice, answers only from reviewed entries, no recordings stored.
+- **Community (synthetic):** Kagatemegn (experiences) and Amakirgni (questions), pseudonymous demo identity, report/hide/block, no private messages.
+- **Her Opportunities (synthetic):** sample listings with deadlines, "Not yet verified" labels and a standing "Never pay to apply" notice. Hidden after three reports.
+- **Binawkew:** short story cards about women's courage, labelled drafts, with content warnings on sensitive stories.
+- **Admin console** (`/admin`, email login): simulated referral inbox, community flags, opportunity review queue. Every admin action writes an audit row.
+
+---
+
+## 5. IVR phone line (`leswa-ivr`)
+
+**▶ [Try the Live IVR](https://leswa-ivr-r13s0g.freebuff.site/)** (browser simulator, demo line 8091)
+
+A smartphone, data and Wi-Fi are not guaranteed. With the IVR, a woman can call from any keypad phone and hear the menu in Amharic, Afaan Oromoo, Tigrinya or English. No app, no account, no internet.
+
+| Key | Option |
+|---|---|
+| 1 | Emergency numbers |
+| 2 | Medical support request |
+| 3 | Legal support request |
+| 4 | Psychological support request |
+| 5 | Check request progress (6-digit reference code, then 4-digit access code) |
+| 6 | Information topics 1 to 8 |
+| 7 | Hear the menu again |
+| 9 / 0 | Back / repeat |
+
+**How a request works.** She chooses when and how to be contacted (call, SMS, or no follow-up). The line reads a summary of exactly what will be shared. **Nothing is sent until she presses 1 at the consent step.** No voicemail is left. She receives a reference code and an access code, and needs both to check progress or withdraw.
+
+**Status**
+- **Built:** keypad flow, prompts in four languages, summary and consent step, progress checks, withdrawal.
+- **Running today:** as a browser simulator on demo line 8091.
+- **Not yet connected:** a live phone number, a telephony provider, native-speaker recordings. Prompts are drafts pending review.
+
+Flow: `leswa-ivr/src/core/flow.js` · Prompts: `leswa-ivr/src/i18n/prompts.js` · See `leswa-ivr/README.md`.
+
+### Including women with disabilities
+
+The IVR is the most accessible path Lesua has, because it needs no screen, no touch-typing and no reading. We are honest about what works today and what is still a gap.
+
+| Need | What helps today | Gap / next step |
+|---|---|---|
+| **Blind or low vision** | The IVR is keypad plus spoken prompts, so no screen is needed. In the Mini App, body text is at least 16px, every answer has a Listen button, and keyboard and contrast were tested. | Formal screen-reader testing (TalkBack, VoiceOver) is still outstanding. |
+| **Deaf or hard of hearing** | Every spoken answer in the Mini App also has a text version. The IVR simulator shows each prompt as text. She can choose SMS or no phone call for follow-up. | A voice-only line is a real barrier. Planned: a text-first path for the line (SMS request flow) and a partner for relay support. |
+| **Speech difficulty** | The IVR needs only the keypad, never speech. In the Mini App, voice input is optional and typing is always offered. | None known. Needs testing with users. |
+| **Limited hand movement** | 48px tap targets. Large keypad keys in the simulator. The 4-second long press for private entry is optional and can be skipped. | Planned: a PIN-only private entry option for women who cannot long-press. |
+| **Cognitive or low literacy** | Voice-first, one short choice at a time. Key 0 repeats, key 9 goes back, key 7 replays the menu. Nothing autoplays and nothing is rushed. | Planned: slower speech option and plainer-language review of prompts. |
+| **Hard to travel to an office** | She can ask for medical, legal or psychological support by phone, from home, and choose when and how she is contacted. | Needs providers who can serve her at home or remotely. |
+
+**What we have not done yet:** Lesua has not yet been tested with women with disabilities, and no accessibility audit has been done. Before any pilot we plan to test the IVR and Mini App with disability organisations and women who use them, and to add an accessibility filter to the Find Support directory so providers can state whether they are physically and communication accessible.
+
+---
+
+## 6. How Lesua is built and secured
+
+Safety is our first design rule. If a woman does not feel safe in the first seconds, she never uses the rest of the app. This section explains how the system is controlled and how security is built in.
+
+### 6.1 Design principles
+
+| Principle | What Lesua does |
+|---|---|
+| Survivor-centred | She chooses each step. Every question can be skipped. Nothing is asked before she chooses. |
+| Privacy and confidentiality | Minimal fields. Report records have no user ID. Per-recipient encryption. Dates stored to the day. |
+| Do no harm | No auto-send, no reminders, no pressure to report, no real data in the prototype. |
+| Responsible AI | Answers only from reviewed information. The AI cannot submit, call, or choose a recipient. |
+| Accessibility and inclusion | Amharic first, keypad-only IVR, 48px tap targets, no sideways scroll at 360px. |
+
+### 6.2 Architecture at a glance
+
+```
+ Telegram Mini App ─┐                      ┌─────────────────────────────┐
+ (React + Vite)     ├──►  Hono API  ──────►│ PostgreSQL                  │
+ IVR line           ─┘   (TypeScript)      │  • reports / referrals /    │
+                         • validation      │    consents  (NO user id)   │
+                         • rate limits     │  • providers, knowledge     │
+                         • safety guards   │  • community (separate)     │
+                         • log redaction   │  • audit_log                │
+                              │            └─────────────────────────────┘
+                              ▼
+                     Addis AI (server-side only,
+                     key never reaches the browser)
+
+ Admin console (/admin) ── separate login + separate signed cookie ──► same API
+```
+
+Report data and community data live in separate tables and are never joined. Automated tests enforce that in both directions.
+
+### 6.3 Who can do what (access control)
+
+| Actor | How she or it is identified | What it can do | What it cannot do |
+|---|---|---|---|
+| **Woman using Lesua** | No account. For a request she holds a **case code + PIN** (IVR: reference code + access code). | Submit, check status, withdraw (only while "submitted"). | See anyone else's request. No one can look her up by name. |
+| **Community device** | A random device token. The server stores only an **HMAC** of it. | Post, comment, delete own content, report. | Read any report data. Post phone numbers, links or crisis text. |
+| **Admin** | Email + **bcrypt** password hash, then a **signed httpOnly cookie** (separate from every other session). | Review the simulated inbox, community flags and opportunity queue. | Act without leaving an **audit_log** row. See fields the woman did not consent to share. |
+| **AI assistant** | Server-side adapter only. | Restate reviewed knowledge entries. | Submit, call, report, pick a recipient, write to the database, or state an unverified phone number. |
+| **Providers** | None yet (simulated recipient only). | Nothing in this prototype. | Everything. No real agency is connected. |
+
+### 6.4 How a request is protected, step by step
+
+1. **Consent first.** She taps consent once per recipient. Nothing is pre-ticked. The `fields_consented` list must exactly match the fields sent to that recipient, or nothing is written at all.
+2. **Split by recipient.** Each recipient gets its own referral row, its own consent record, and its own **AES-256-GCM** payload with a fresh random nonce.
+3. **Identity-separated storage.** The report has no user ID, no narrative column and no contact column. Report routes never read a session.
+4. **Minimal dates.** Dates are stored to the day. Order is kept by a sequence number, not a timestamp.
+5. **Decrypt only what was shared.** When an admin opens a referral, only the fields she agreed to share are decrypted.
+6. **Withdraw rules.** She can withdraw only while every referral is still "submitted". After a recipient has it, the app refuses and shows that provider's public contact. Rows are never deleted.
+
+### 6.5 Security controls
+
+| Area | Control |
+|---|---|
+| **Encryption** | AES-256-GCM per referral, fresh nonce each time. Key from environment only (`REPORT_ENC_KEY`). |
+| **PINs** | Private-entry PIN: salted **PBKDF2-SHA-256** hash on the device only (WebCrypto), no server copy, no recovery. Recovery word: only its hash is stored. |
+| **Brute force** | Five wrong status PINs lock status and withdraw for **15 minutes**. The counter is in memory, keyed on the case code only. No IP address is stored. |
+| **Rate limiting** | In-memory limits on `/reports/*`, assistant, STT/TTS and community writes. They store no client identifier. |
+| **Logging** | Logs keep only method, path, status and duration. No message text, transcripts, audio, IPs, phone numbers or keys. |
+| **Secrets** | All config via environment. `.env` is git-ignored. The AI key is never prefixed `VITE_` and never sent to the browser. Production start-up **refuses development keys and development admin credentials**. |
+| **Admin** | Separate signed httpOnly cookie. Every read and status change writes an `audit_log` row. |
+| **Under-18 stop** | The adult request stops, child-protection information is shown, nothing is stored. |
+| **Data minimisation** | No evidence uploads, no photos, no precise location, no real survivor data. |
+| **Device safety** | Cover mode, neutral **Close**, 60-second idle return, Clear my session, Reset app. |
+| **Provider numbers** | A phone number is shown only when the record has both `verified_on` and `verified_how`. The API blanks unverified numbers before they reach the browser. Shelters never show an address. |
+| **Community** | Writes reject phone numbers, links and email-style contact details. Crisis phrases are held, not published. Three reports hide an opportunity listing. |
+
+### 6.6 Threats we designed for
+
+| Risk | How Lesua responds |
+|---|---|
+| Someone checks her shared phone | Mini App lives inside Telegram (no home-screen icon), cover mode, neutral Close, IVR leaves no voicemail or unsolicited SMS. |
+| Someone watches her screen | Cover screen has no safety wording. Return to cover after 60 seconds idle or when backgrounded. |
+| Database is leaked | Reports have no user ID or narrative. Each referral payload is encrypted separately. |
+| An admin looks too closely | Only consented fields are decrypted. Every action is audit-logged. |
+| Someone guesses a PIN | Five tries, then a 15-minute lockout. |
+| The AI invents a number or a law | Numbers are filtered through the verified directory. Legal-claim guard replaces risky answers. Urgent topics skip the model. |
+| Fake jobs or scams | Standing "never pay to apply" notice, "Not yet verified" labels, admin checklist, three-flag auto-hide. |
+| Harassment in the community | Report, hide, block, admin Warn / Restrict / Remove, no private messages. |
+| Logs leak information | Log redaction is tested. Nothing sensitive is written. |
+
+### 6.7 Honest limits
+
+- Telegram keeps chat history and the account; **Close does not remove them**.
+- Browser history, screenshots, notifications and server records are outside what Close can clear.
+- Cover mode is a speed bump for a casual look, not protection against someone who insists.
+- A free-text description or contact detail can still identify her. The design is **identity-separated, not anonymous**.
+- The simulated recipient is not a real agency. A real pilot needs a formal partner, key management and a security review.
+- End-to-end encryption is roadmap, not built.
+
+**Data rule:** only fictional or anonymised synthetic data. No real survivor information is collected, uploaded or processed.
+
+## 7. How the AI is controlled
+
+Ask Lesua is a **guarded retrieval assistant**, not a free-chatting bot. Every message passes the same checks in the same order:
+
+1. **Crisis phrases** (English and Amharic list): fixed crisis card, **no model call**.
+2. **Emergency or medical terms**: fixed urgent-help answer, no model call.
+3. **Legal, custody, divorce terms**: fixed legal-information answer, no model call.
+4. **Phone number, shelter, hotline, address questions**: fixed answer, no model call.
+5. **Retrieval:** reviewed knowledge entries are ranked by keyword overlap with a minimum score. The top three go to the model.
+6. **Prompt hard rules:** the model may only restate the entries. It may not add steps, laws, medical advice or contact details, and answers in a few short sentences.
+7. **Output guards:** a sentence with an unverified phone number is removed whole. An answer that introduces legal terms not in the entries is replaced by the no-match fallback.
+8. **No match:** "I don't have reviewed information on that", with a pointer to Find Support.
+
+**Also:** English answers use the seeded entry text directly (no model or translation call). Draft knowledge is labelled **"Draft content, not yet reviewed"**, and production retrieval defaults to approved entries only. Live Addis AI runs only when `LIVE_AI=true` and a server key exists; default is mock. Interface translations were drafted at build time and are marked pending review. Nothing autoplays, and every spoken answer has a text version.
+
+## 8. Languages, access and offline
+
+- Amharic default; English complete; Afaan Oromoo and Tigrinya are labelled previews.
+- Bundled Noto Sans Ethiopic. 16px body text, 14px captions, 48px tap targets.
+- **Offline is limited:** after one visit, only the crisis card opens from cache.
+- Real Android and iOS Telegram device tests are still outstanding.
+
+---
+
+## 9. Tech stack and layout
+
+| Part | Tech |
+|---|---|
+| `apps/web` | React, Vite, Tailwind (Telegram Mini App, service worker) |
+| `apps/api` | Node, TypeScript, Hono; mock and live Addis AI adapters |
+| Database | PostgreSQL (plain SQL migrations); PGlite for tests |
+| IVR | `leswa-ivr` (keypad flow + browser simulator) |
+| Tests | Vitest (api, web), Playwright (end to end) |
+
+```
+apps/
+  api/          Hono API, AI adapters, static hosting
+  web/          React safety shell, cover mode, directory, i18n
+db/
+  migrations/   plain SQL
+  seed.sql      synthetic data only
+  providers.verified.json   verified provider list (empty by default)
+leswa-ivr/      IVR flow, prompts, browser simulator
+config/         crisis, emergency, legal and number keyword lists
+docs/           runbook, research library, Binawkew notes, knowledge review list
+scripts/        migrate, seed, provider loader, schema check, audio, smoke test
+e2e/            Playwright tests
+```
+
+## 10. Run it locally
+
+**Requirements:** Node.js 20.19+, npm 10+, Docker with Compose (for local Postgres).
 
 ```bash
 cp .env.example .env
@@ -66,257 +306,78 @@ npm run dev
 
 - Web: http://127.0.0.1:5173
 - API: http://127.0.0.1:8787/health
+- Demo (full app, skips onboarding): `http://localhost:4180/?demo=full`
+- Add `-- --tunnel` to `npm run dev` to expose the web server through cloudflared, and set `TUNNEL_HOST` in `.env`.
 
-`npm run dev` starts the database if Docker is available, applies migrations and the seed, then starts api and web. Add `-- --tunnel` to start a cloudflared tunnel to the web dev server:
+**No Docker?** `npm run db:check` validates the schema and seed with in-memory PGlite (a schema check, not a replacement for the real database).
 
-```bash
-npm run dev -- --tunnel
-```
+**Demo deep links:** `?demo=full` (full home), `?crisis=1` (crisis card, full mode only), `?screen=under18` / `?screen=telegram` (static screens).
 
-Set `TUNNEL_HOST` in `.env` to the hostname cloudflared prints. It is added to Vite's `server.allowedHosts`; without it, Vite rejects the tunnel host.
-
-## Without Docker
-
-`npm run db:migrate` and `npm run db:seed` need a reachable `DATABASE_URL`. If Docker is not available in your environment, validate the SQL itself with:
-
-```bash
-npm run db:check
-```
-
-That applies the migration and seed to an in-memory PGlite (Postgres in WASM) and checks the row counts. It is a schema check, not a substitute for the real database.
-
-## Safety-shell behaviour
-
-- **Quick exit** clears the draft, the on-screen case code, in-memory state and `sessionStorage`, then closes the Mini App (`Telegram.WebApp.close()`) or replaces the page with `VITE_QUICK_EXIT_URL`. It **keeps** the language and `private_entry`, so the next open still shows the cover.
-- **Clear my session** and **Reset app** are the strong actions. They wipe `localStorage` and `sessionStorage`, including the language choice and the private-entry PIN.
-- Quick exit does not remove Telegram chat history, browser history, notifications, screenshots, network logs or server records. The Telegram screen and the crisis card say so.
-- Private entry stores a salted PBKDF2-SHA-256 hash of a 4–6 digit PIN on the device only, through WebCrypto. There is no server copy and no recovery.
-- Full screens return to the cover after 60 seconds idle or when the app goes to the background.
-- The cover screen has no quick exit, privacy chip or “Switch to cover” control. It has the language switcher and **Reset app** only.
-
-### Demo deep links
-
-- `?demo=full` — skip onboarding and cover; open the full home.
-- `?crisis=1` — open the crisis card, honoured only in full mode or `?demo=full`, never from the cover.
-- `?screen=under18` / `?screen=telegram` — open the static screens after onboarding.
-
-## Reporting backend (Milestone 3A)
-
-- **Support request only.** `POST /reports/submit` accepts `pathway: "support_request"`. An incident report is rejected because it is roadmap only and nothing collects it.
-- **Identity-separated.** `reports` has no `user_id`, no narrative and no contact column. Report routes never read a session. Each destination gets its own referral row, its own AES-256-GCM `payload_enc` with a fresh nonce, and its own consent row.
-- **Consent per destination.** `fields_consented` must exactly equal the keys of that destination's `fields`, or nothing is written.
-- **Under 18.** The request is stopped with `UNDER_18_STOP` and nothing is stored.
-- **Status and withdraw.** `POST /reports/status` and `POST /reports/withdraw` need the case code and PIN. Withdraw succeeds only while every referral is still `submitted`. Once a recipient has it, the response refuses and returns that provider's public contact; rows are never deleted.
-- **PIN lockout.** Five wrong PINs for one case code lock status and withdraw for 15 minutes. The counter is in memory, keyed only by the case code; no IP is stored. A correct PIN resets it.
-- **Drafts.** `POST /reports/draft` and `PATCH /reports/:draft` keep short-lived drafts in memory only.
-- **Directory.** `GET /providers?category=&lang=` reads active providers.
-- **Admin.** `/admin/login` uses `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH`, sets a signed httpOnly cookie separate from the community session, and guards the simulated-referral inbox. Reads and status changes write `audit_log`. The detail route decrypts only the fields in that referral's `fields_shared`.
-- **Dates.** Report, referral, consent, status and audit tables use `date`; ordering uses `seq`.
-- **Wording.** In the demo a request is “sent to a simulated recipient”. It is never “reported to the police”, and the UI says “identity-separated”, never “anonymous”.
-- **Rate limiting.** `/reports/*` and the USSD-ready endpoints have an in-memory limiter that stores no client identifier.
-
-## Find Support directory (Milestone 4A)
-
-- **Categories.** Medical, Psychological, Legal, Shelter/protection referral, Women's organizations and Social support. The database values are `medical`, `psychosocial`, `legal`, `protection`, `women_organizations` and `social_support`.
-- **Verification rule.** A provider card shows a phone number and a Call button only when both `verified_on` and `verified_how` are set. Otherwise the number is hidden and the card says “Not yet verified”. The API also blanks an unverified phone before it reaches the browser.
-- **Shelters.** The `protection` category never shows `public_location`; the API blanks it and the card shows “ask about referral” instead. A contact appears only if it is verified.
-- **Simulated recipient.** `Simulated Recipient (demo)` stays in `GET /providers` for the 3A/3B report flow, but the directory filters it out.
-- **Crisis card.** `GET /providers?crisis_card=1` returns only active providers with `crisis_card = true`, a phone, `verified_on` and a non-empty `verified_how`. The web caches the last response in `localStorage`, and the service worker caches the same endpoint network-first, so the card still opens offline with its numbers.
-- **Wording.** Each card says “verified as of [date]”. The directory says “This is not a list of all services in Ethiopia.”
-
-### `db/providers.verified.json`
-
-The file is a JSON array and ships as `[]`. Each entry supports:
-
-```json
-{
-  "id": "optional UUID; when omitted a name match is updated or a new id is made",
-  "name": "Organization name",
-  "category": ["medical", "psychosocial", "legal", "protection", "women_organizations", "social_support"],
-  "description": { "am": "…", "en": "…", "om": "…", "ti": "…" },
-  "services": ["medical_care", "counselling"],
-  "languages": ["am", "en", "om", "ti"],
-  "phone": "+251… or null",
-  "website": "https://… or null",
-  "hours": "Monday–Friday, 9:00–17:00 or null",
-  "public_location": "Street address or null; ignored for protection providers",
-  "city": "Addis Ababa",
-  "accepts_referrals": false,
-  "verified_on": "YYYY-MM-DD",
-  "verified_how": "phone call, date, who you spoke to",
-  "crisis_card": false,
-  "is_active": true
-}
-```
-
-Run `npm run db:load-providers` after editing. The loader validates the whole file before writing and refuses any entry that has a phone but is missing `verified_on` or `verified_how`, or any `crisis_card: true` entry that is not verified. It never prints a phone number or a key. Do not put a number in the repository until a teammate has called it and recorded the date and method.
-
-## Addis AI adapter (Milestone 4A)
-
-- **Interface.** `chat(messages, lang)`, `transcribe(audio, lang)` and `speak(text, lang)`.
-- **Mock is the default.** `MockAddis` returns fixed lines and no audio. It never calls the network or stores input.
-- **Selection.** Live is used only when `AI_PROVIDER=addis` (or `live`), `LIVE_AI=true` and `ADDIS_API_KEY` is non-empty. `LIVE_AI=false`, an empty key, or `AI_PROVIDER=mock` always selects the mock. The app starts and runs with an empty key.
-- **Routes.** `POST /stt` takes multipart `audio` plus an optional `language`, returns `{ text, language, mock }`, and never stores or logs the audio or transcript. `POST /tts` takes `{ text, language }`, serves a pre-generated MP3 from `apps/web/public/audio/<lang>/` first if one exists, and only then calls live TTS. Both are rate limited. `GET /api/ai/status` reports `provider`, `live`, `mock` and capabilities, never a key.
-- **Logs.** Only method, path, status and duration. No text, audio, transcripts, phones or keys.
-- **Live limitations.** Chat sends the last user message as `prompt` and an empty `conversation_history` because the docs do not document the history item shape. The live chat response is wrapped in `data.response_text`; the adapter accepts that shape and the older flat shape. English TTS throws “not configured” because no English voice is documented. English assistant answers do not call the model or a translation endpoint; they use the seeded English entry body. Live calls are unit-tested against a mocked HTTP layer.
-- **Pre-generated audio.** `npm run audio:pregenerate` generates fixed Amharic strings (crisis card text, the three promises, the home greeting) into `apps/web/public/audio/am/` when live mode is configured. In mock mode it prints a message and exits.
-- **Smoke test.** `npm run smoke:addis` prints exactly `No ADDIS_API_KEY set, skipping live smoke test` when no key exists. With a key it runs synthetic chat and TTS per language and STT when `scripts/sample-am.wav` exists, printing latency and pass/fail only. Do not run it unless you intend to spend credits.
-- **Live verification (Milestone 4C).** Chat and TTS passed for `am`, `om` and `ti`. TTS now sends the required `client_request_id`. STT remains untested until a sample WAV is available. `npm run assistant:risky` is a manual live review script and is deliberately not part of `npm test`.
-
-## Ask Lesua (Milestone 4B)
-
-- **Route.** `POST /assistant/message` accepts `{ text, tile?, language }` only. It has no report fields, performs no writes, and never picks a recipient or submits anything.
-- **Order of checks.** A literal crisis-phrase match first (English and placeholder Amharic list); a match returns the fixed crisis card and **never calls the model**. Emergency and medical terms are checked next, then legal/custody/divorce terms, then phone-number/shelter/hotline/address terms. Each returns its fixed answer without a model call. Otherwise entries are filtered by language and optional tile, ranked by keyword overlap with a minimum score, and the top three are sent to the adapter with the B8 system prompt. English answers use the seeded English entry body directly, with no model or translation call; only entries longer than about 120 words are trimmed. Normal model answers target 6 to 8 short sentences or about 100 to 120 words, while crisis, emergency, legal and number answers stay short. With no match, the API returns the exact English fallback `I don't have reviewed information on that.` and points to Find Support without a model call.
-- **Retrieval threshold.** Exact keyword hits score highest, title words score above body words, and entries below the minimum score are discarded. Generic verbs such as `leave`, `tell`, `should`, `what` and `how` are stopwords. Safety-planning entries 17/18 only match planning terms such as plan, prepare, bag, exit plan or phone safety.
-- **Related fallback.** If nothing meets the strict score but there is some lexical overlap, the API returns the closest reviewed entry with a lead sentence saying it is related information, not a direct answer. If there is no overlap at all, it returns the honest no-match fallback. This broadens coverage without letting the model invent facts.
-- **Prompt hard rules.** The model may only restate or summarize the supplied entries. It may not add steps, tips, laws, custody or legal claims, medical advice, or contact details; may not claim it can examine or explain the law; may not name a phone number, police, ambulance, or emergency service by number; may not use a title or name; and must answer in at most four short sentences.
-- **Phone guard.** A sentence containing a phone-like string is removed whole unless its digits match an active provider with both `verified_on` and `verified_how`. No `[phone number removed]` placeholder is left behind. If every sentence is removed, the no-match fallback is shown.
-- **Legal-claim guard.** When a retrieved entry is tagged rights or legal, an answer that introduces `law`, `court`, `custody`, or the checked Amharic equivalents without those terms appearing in the entries is replaced by the no-match fallback pointing to Find Support.
-- **Draft knowledge.** All starter entries are drafts with no reviewer. `ALLOW_DRAFT_KNOWLEDGE` defaults to `true` in development and `false` in production. When any selected entry is a draft, the reply carries `draft: true` and the UI shows **Draft content, not yet reviewed**.
-- **No text retention.** Message text, transcripts and audio are never logged or stored. Request logs keep method, path, status and duration only.
-- **UI.** Six tiles, Amharic default, suggested questions, voice state machine (`Listening...`, transcribing, editable transcript, error with Retry and Type instead), and quick exit / clear session / switch to cover all remove the conversation by leaving the screen.
-- **Audio.** Nothing auto-plays. A manual Listen button tries a pre-generated MP3 first, then `/tts`, then the browser speech synthesizer. If none works, the answer stays as text and the button becomes **Audio pending**.
-- **Voice.** Recording needs a secure browser context. The UI now distinguishes insecure HTTP, blocked microphone permission, missing browser/device support, an empty recording and a failed transcription, and always offers the typing fallback. Use `http://localhost:4174` or HTTPS; a plain HTTP LAN address cannot open the microphone.
-- **Review status.** The knowledge is generic and avoids laws, procedures, medical advice, phone numbers, organization names and digits. Review needs are listed in [`docs/KNOWLEDGE_TODO.md`](./docs/KNOWLEDGE_TODO.md).
-- **Honesty.** Answers come from reviewed entries; when Lesua does not know, she says so and shows verified services. The UI states that she is not always right and cannot send help or call anyone.
-
-## USSD-style simulator (Milestone 5A)
-
-- **What it is.** A server-rendered feature-phone page at `GET /ussd-sim` and a plain-text `POST /ussd` route taking `{ sessionId, text }`. It is a simulator only: no operator, aggregator or short code.
-- **Six screens.** Language, need, contact, consent, PIN plus summary, then case code and status/withdraw help. Input is digits only; invalid input re-shows the screen; `0` goes back where it makes sense.
-- **Sessions.** In-memory only, keyed by `sessionId`, expiring after two minutes without input. The phone number lives only in the session if she chooses call or SMS, and is never written to a table, log or error. Choosing no contact never asks for a number.
-- **Submission.** Confirmation reuses the 3A submit logic: one referral for the chosen need, `channel = 'ussd'`, per-referral AES-256-GCM payload, consent record, case code and bcrypt PIN. The accepting provider is fetched from the database, never hard-coded. The shared payload fields are `need`, `language` and `contact_preference` only.
-- **Status and withdraw.** The case code and PIN work with the existing `/reports/status` and `/reports/withdraw` routes.
-- **Wording.** Every screen carries `SIMULATED DEMO. Synthetic data only. Not connected to any operator.` The page says “USSD-style simulator”, never “live USSD” or “works on any phone”.
-- **Admin.** The inbox and detail show the referral channel, including `USSD-style simulator`.
-- **Access.** A link appears on the full home and never on the cover screen.
-
-## Community (Milestone 5B)
-
-- **Demo identity.** Each browser gets a random device token in `localStorage`. The server stores only an HMAC in `users.tg_hash` and assigns an “Example member” pseudonym. There is no login, Telegram identity or pseudonym-creation endpoint.
-- **Writing.** Kagatemegn and Amakirgni both have a composer for an example experience or question. Amakirgni questions have a comment box. Posts and replies are shared through the backend, not just kept on one device.
-- **Delete and block.** Authors can delete their own post or comment from the three-dot menu. Hide and Block are device-local: hidden posts/replies and blocked members persist in `localStorage` and can be unblocked from Profile. Quick exit keeps them; Clear my session and Reset app wipe them.
-- **Safety checks.** Writes reject phone numbers, links and email-style contact details. Crisis phrases are held: the content is not stored or published, and the author is pointed to Emergency numbers. Bodies are limited to 1000 characters and write routes are rate limited.
-- **Reports.** The three-dot menu reports a post, reply or person using six fixed reasons. `POST /flags` stores no reporter identity, rejects unknown targets and exact duplicate open flags, and is log-redacted.
-- **Moderation.** `/admin` has a Flags section with Dismiss, Warn, Restrict and Remove. Actions write `audit_log`; Remove hides the post or reply; Restrict sets the example member to `restricted`. Removed content disappears from `GET /posts`.
-- **Isolation.** Community queries do not read report tables, and report queries do not read community tables. Tests enforce both directions.
-- **Honesty.** This is a synthetic demo community, not a live or anonymous community of real women. Nothing from it appears on cover screens. Every post and reply is labelled as synthetic.
-
-## Binawkew (Milestone 6A)
-
-- **Home card.** One static card, always Mamitu Gashe, fetched from `GET /cards/current`. No rotation, timer or random choice. It shows card text, “Draft, not yet reviewed”, Read more and More stories. It is never a content-warning card.
-- **List and detail.** `GET /cards?lang=` returns eight short story cards. Each opens a detail view with the woman’s name, detail text, a separately labelled **A note from Lesua** motivation box, manual Listen and Back. No photos of real people.
-- **Content warnings.** Bogaletch, Jaha and Pelicot are gated behind Content warning → Show / Skip on both list and detail. Mamitu carries the label “A childbirth-injury story”.
-- **Removed before shipping.** The Bogaletch 97% sentence, the Kakenya 13-girls phrase and the Pelicot team-sentence were removed. Part A.3, A.4, A.5 and Part D are not seeded as UI text. No helpline or phone number appears in any card.
-- **Sources.** The exact source copy is in `docs/BINAWKEW_SOURCES.md`; primary-source and native-Amharic review needs are in `docs/BINAWKEW_REVIEW.md`. No source URL exists yet.
-- **Audio.** Pre-generated audio first, then `/tts`, then browser speech synthesis. Nothing auto-plays; if none works, Listen is replaced by Audio pending.
-- **Access.** Binawkew is only on the full screen and never on cover screens.
-
-## Her Opportunities (Milestone 6B-1)
-
-- **Browse only.** The overview shows featured and closing-soon sample listings, four section tiles (Jobs, Education & Scholarships, Skills & Training, Entrepreneurship & Financial), a Saved link and a Share an Opportunity button.
-- **Job Board.** Keyword, location, remote/on-site/hybrid, experience, employment type and education filters, including “No degree required”.
-- **Cards.** Every card says “Sample (demo)”, shows a deadline, “Not yet verified”, a “Fee required” badge when set, Save, Details and “Report a suspicious listing”. Detail adds eligibility, cost, the deadline and the standing notice “Never pay to apply. Lesua doesn't guarantee any job, grant or loan.”
-- **Saved.** Saved listings live in `localStorage` on the device only. They survive reloads and are wiped by Clear my session. The Saved screen sorts by deadline and tags listings closing within seven days.
-- **Visibility.** Only `status = 'approved'`, unexpired listings are returned. Three open flags hide a listing from lists and detail until an admin reviews it.
-- **Honesty.** Seeded listings are synthetic, use “Sample Organization”, have no application URLs and never name a hackathon partner. The six partners are seeded with `relationship_with_leswa = 'none'` and are never shown in the app. Entrepreneurship cards do not promise loans, grants or services.
-- **Access.** The full Her Opportunities screens are not on the cover screen or in cover navigation.
-
-## Share an Opportunity and admin review (Milestone 6B-2)
-
-- **Form.** Title, organization, category, description, official application link or source, optional deadline, location and extra information. It shows the exact review notice and the “Do not include personal phone numbers” warning before sending.
-- **No accounts.** A submission is written to `opportunity_submissions` as `pending` with `submitted_by = NULL`. Nothing is written to `opportunities` until an admin approves it. Phone-like text is rejected and the route is rate-limited.
-- **Device status.** The device keeps only the submission ids in `localStorage` and asks `GET /opportunity-submissions/status?ids=` for pending, in-review, approved or rejected. The endpoint returns status and reject reason only, never content.
-- **Admin queue.** The admin Opportunities tab lists pending submissions with the seven-item checklist. Approve stays disabled until the five key checks are ticked: official source reachable, employer or program real, no fee requested, deadline not passed, and no personal-contact-only offer. The other two checks stay advisory. A separate “Verified” choice controls the listing’s verified date and sample status. Reject needs a reason. Every approve, reject, restore and hide writes an `audit_log` row.
-- **Flagged listings.** Listings with three or more open flags appear in the admin tab with Restore and Hide. Restore dismisses the open flags and returns a hidden listing to approved; Hide sets it to hidden.
-- **Seed.** One pending synthetic submission is seeded for the demo queue; it is never published by the seed.
-
-## Scripts
+### Useful scripts
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | DB + api + web; `-- --tunnel` adds cloudflared |
-| `npm run dev:api` | API only (tsx watch) |
-| `npm run dev:web` | Web only (Vite) |
-| `npm run dev:ui-live` | Serve the built app on port 4174 with the configured live/mock AI for manual testing |
-| `npm run db:up` / `db:down` | Start or stop Postgres |
-| `npm run db:migrate` | Apply pending plain-SQL migrations |
-| `npm run db:seed` | Insert synthetic seed data (idempotent) |
-| `npm run db:check` | Validate schema and seed with PGlite |
-| `npm run db:load-providers` | Upsert `db/providers.verified.json` (refuses unverified phones) |
-| `npm run audio:pregenerate` | Live-only fixed Amharic MP3s into `apps/web/public/audio/am/` |
-| `npm run smoke:addis` | Synthetic live smoke test; skips cleanly with no key |
-| `npm test` | Vitest: api then web |
-| `npm run test:assistant` | Run the forty-nine Ask Lesua questions and guardrails in mock mode |
-| `npm run assistant:risky` | Manual live review of twelve risky English questions; spends credits and prints answers |
+| `npm run dev` | DB + api + web |
+| `npm run db:migrate` / `db:seed` | Apply migrations / insert synthetic data |
+| `npm run db:load-providers` | Load `db/providers.verified.json` (refuses unverified phones) |
+| `npm run build` / `npm start` | Build, then serve API + web from one process |
+| `npm test` | Vitest, api then web (never calls live AI) |
+| `npm run test:assistant` | 49-question routing and guardrail runner (mock) |
 | `npm run test:e2e` | Playwright against the production preview |
-| `npm run build` | Build web, then api |
-| `npm run preview -w @leswa/web` | Serve `apps/web/dist` on port 4173 |
-| `npm start` | Serve the production build (API + web dist) |
+| `npm run smoke:addis` | Live smoke test; skips cleanly with no key |
 | `npm run typecheck` | TypeScript, no emit |
 
-`npm run build && npm start` serves the built web app from the API. `WEB_DIST` defaults to `apps/web/dist`.
+For Playwright, run `npx playwright install chromium` once (use `--with-deps` on Linux; needs sudo).
 
-## Tests
+### Environment (see `.env.example`)
 
-```bash
-npm test                          # Vitest: api then web
-npm run test:assistant            # 49-question routing and guardrail runner (mock)
-npx playwright install chromium   # once per machine
-npm run test:e2e                  # production preview, service worker active
-```
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Postgres connection string |
+| `AI_PROVIDER` / `LIVE_AI` / `ADDIS_API_KEY` | `mock` by default; live AI only when all three are set. Key is backend-only, never `VITE_`-prefixed. |
+| `ALLOW_DRAFT_KNOWLEDGE` | `true` in dev, `false` in production |
+| `ENCRYPTION_KEY` / `REPORT_ENC_KEY` | Encryption keys; `.env.example` values are public dev keys only |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD_HASH` / `ADMIN_SESSION_SECRET` | Admin login (dev values only in `.env.example`; do not share) |
+| `VITE_QUICK_EXIT_URL` | Neutral site for quick exit outside Telegram (set before `npm run build`) |
 
-The web unit suite covers the quick-exit and clear-session split, the silent wrong PIN, the cover blocked-word scan, the 60-second idle watcher, the i18n rules, the directory phone rule and the cached crisis numbers. The API suite covers the support-request submit/status round trip, consent mismatch, the under-18 stop, per-referral field isolation, identity separation, withdraw behaviour, the 15-minute PIN lockout with a fake clock, day precision, admin authentication and audit rows, drafts, provider filters, the verified-provider loader, crisis-card selection, adapter selection, LiveAddis against mocked HTTP, AI route log redaction, rate limiting, and the assistant's crisis, emergency/medical, legal, number-request and retrieval-threshold rules, sentence-level phone guard, legal-claim fallback, English direct-entry answers, draft label and log-redaction rules. The API test runner forces `AI_PROVIDER=mock` and `LIVE_AI=false`, so `npm test` never calls the live API even when `.env` selects live. Reporting and assistant tests use PGlite, so they need no Docker. The assistant runner checks all forty-nine fixture questions in mock mode, that crisis, emergency, legal, number and no-match replies never call the model, that English uses no model call, that unlisted-number sentences are removed, and that drafts are refused when disabled. The Playwright suite covers first-load storage, onboarding, the cover scan in Amharic and English across all four tabs, the wrong-PIN-then-correct-PIN flow, the offline crisis card, the Find Support directory, Ask Lesua typing, draft label, Listen without autoplay, the inline crisis card, and the six-screen USSD-style simulator through to the admin inbox with `channel = 'ussd'`. The USSD API suite also checks two-minute expiry with a fake clock, invalid digits, no-contact behaviour, phone non-leakage in tables and logs, and status/withdraw with the USSD case code and PIN. The community suite checks synthetic labels, pseudonymous posting and commenting, own-content deletion, contact-detail and crisis guards, flag validation and deduplication, write rate limiting, moderation and audit rows, removed content disappearing, restricted authors, device-local hide/block persistence and report/community table isolation. Playwright covers both community tabs, posting, commenting, deleting, hiding, blocking a post author and a commenter, unblocking, reporting, admin flag dismissal, and the cover screen remaining free of community content. Binawkew tests cover the static home card, eight-card list, content-warning gates, detail motivation box, draft labels, no autoplay, the removed text and the exact source-file checksum. Her Opportunities tests cover the eleven visible sample listings, the expired and flag-hidden exclusions, every filter, three-flags-then-hidden, the fee badge, device-only saved persistence, Clear my session wiping saved listings, no partner names, and the standing notice. Share an Opportunity tests cover the pending-only submission, phone rejection, status-only lookup, rate limiting, admin session requirements, approve and reject with audit rows, verified versus sample listings, and flagged-listing hide/restore. Playwright covers the full submit → admin approve → listing appears → flag ×3 → admin restore flow.
+### Adding verified providers
 
-Playwright builds the web app and serves it through `scripts/e2e-server.ts` on port 4173, so the service worker and the real assistant route are both active. On a Linux machine missing browser system libraries, use `npx playwright install --with-deps chromium` (needs sudo). The Playwright test uses an in-process PGlite database and needs no Docker.
+`db/providers.verified.json` ships as `[]`. Each entry needs `name`, `category`, `languages`, `city`, and, to show a phone number, both `verified_on` (YYYY-MM-DD) and `verified_how` (call, date, who you spoke to). The loader refuses any entry with a phone but no verification, and any `crisis_card: true` entry that is not verified. **Do not add a number until a teammate has called it.**
 
-## Environment
+---
 
-All configuration is environment-only. See `.env.example` for every variable. `.env` is ignored by Git.
+## 11. Judging criteria: where to look
 
-- `DATABASE_URL` — Postgres connection string.
-- `AI_PROVIDER=mock` — `mock` by default. Set `addis` (or `live`) with `LIVE_AI=true` and a key to use live Addis AI.
-- `LIVE_AI=false` — when false, the mock and cached behaviour are forced everywhere.
-- `ADDIS_API_KEY` — backend-only key. Empty by default. Never commit it and never prefix it with `VITE_`.
-- `ADDIS_BASE_URL` — defaults to `https://api.addisassistant.com`.
-- `ALLOW_DRAFT_KNOWLEDGE` — `true` in development and `false` in production by default. When false, only `status = 'approved'` knowledge is retrieved.
-- `ENCRYPTION_KEY` — 32 bytes as 64 hex characters.
-- `REPORT_ENC_KEY` — 32 bytes as base64 for AES-256-GCM referral payloads. Required in production; the `.env.example` value is a public development key only.
-- `ADMIN_EMAIL` / `ADMIN_PASSWORD_HASH` — admin login. The hash is bcrypt; the `.env.example` value is for local development only.
-- `ADMIN_SESSION_SECRET` — optional signing key for the admin cookie. When empty, a separate key is derived from `REPORT_ENC_KEY`.
-- `VITE_QUICK_EXIT_URL` — neutral site used by quick exit outside Telegram. Defaults to `https://www.google.com/`.
-- `TUNNEL_HOST` / `API_PROXY_TARGET` — dev tunnel and Vite proxy.
-- `WEB_DIST` — static files served by the API in production.
+| Criterion | What we show | What we claim (and don't) |
+|---|---|---|
+| Safety, privacy & do no harm (30%) | Close, cover mode, per-recipient consent, per-recipient encryption, PIN lockout, under-18 stop | "Designed to feel safe." Not "safe" or "anonymous." |
+| Impact & relevance (25%) | One scenario: find support, then send a request, then check status | A prototype for one pathway, not a service in operation |
+| Feasibility & inclusion (25%) | Amharic-first screens, keypad IVR, 360px layout, cached crisis card | Offline limited to the crisis card; previews are marked |
+| Innovation & technical execution (20%) | Consent → simulated inbox → case status loop; urgent routing without a model call, tested | A working loop with a simulated recipient, not a live referral |
 
-`VITE_QUICK_EXIT_URL` is baked into the web bundle at build time, so set it before `npm run build`.
+## 12. Roadmap and what is not built
 
-## Safety rules kept in this milestone
+- **Incident reporting** pathway (roadmap only).
+- **A real referral partner:** signed agreement, named operator, minimal data sharing, auditable handling.
+- **Verified numbers:** each confirmed by a call before it is shown as callable.
+- **Review:** native-speaker review of Amharic, Afaan Oromoo and Tigrinya; legal and safeguarding review of knowledge entries.
+- **Live telephone line:** telephony provider, native-speaker prompts, confirmed emergency numbers.
+- **Pilot:** one-stop centres and a civil-society network, with retention, key management and abuse handling agreed first.
+- **End-to-end encryption** and a **security review** before any real data is handled.
 
-- Request bodies, IPs, phone numbers and secrets are never logged. The request logger prints method, path and status only.
-- Provider seeds have `phone = NULL` and `verified_on = NULL`. The one accepting destination is exactly `Simulated Recipient (demo)`.
-- The prohibited provider short codes from the plan appear nowhere in the application code, seed data or configuration.
-- The crisis-number list starts empty. A number can appear only from a provider marked `crisis_card = true` with both `verified_on` and `verified_how` recorded in a logged call.
-- `/stt` and `/tts` never log audio, text, transcripts or keys. The AI status response never contains a key.
-- Ask Lesua never logs or stores message text, and request logs keep method, path, status and duration only. The assistant receives no report data and performs no writes.
-- Crisis phrases are checked before retrieval and before the model. A match returns the fixed crisis card and makes no AI call.
-- Assistant answers filter phone-like strings through the verified-provider directory. A sentence containing an unverified number is removed whole; if none remain, the no-match fallback is shown.
-- Starter knowledge is draft-only with no reviewer. The UI labels every draft answer, and production retrieval defaults to approved entries only.
-- Web strings carry `status: 'reviewed' | 'pending'`; every string is currently `pending`. Oromo and Tigrinya fall back to English and are labelled preview.
-- Report routes never read a session. Admin routes use a separate httpOnly admin cookie and write an audit row per action. Nothing collects an incident report yet.
+## 13. Team
 
-## Layout
+**Team LESUA** · `BE-2026-TEAM-[XXXX]`
 
-```
-apps/
-  api/          Hono API, AI adapters, static hosting
-  web/          React safety shell, cover mode, directory and i18n
-    public/sw.js  offline app-shell and crisis-card cache
-    public/audio/ fixed pre-generated audio, empty until live generation
-db/
-  migrations/   plain SQL
-  seed.sql      synthetic data only
-  providers.verified.json  your verified provider list (empty by default)
-scripts/        dev, migrate, seed, provider loader, schema check, audio and smoke scripts
-docs/           deployment runbook, research library, Binawkew source and review notes
-e2e/            Playwright safety-shell, community and Binawkew tests
-```
+Bezawit Assefa · Selenat Gashaw · Addis Legesse · Rediet Weret · Ruhama Beshada
+
+| Role | Name | Owns |
+|---|---|---|
+| Technical lead | [name] | `apps/web`, `apps/api`, deployment |
+| AI / data | [name] | Ask Lesua pipeline, retrieval, Addis adapter, guardrails, translation drafts |
+| UI/UX | [name] | Trauma-informed journeys, quick exit, cover mode, accessibility |
+| Social / legal | [name] | GBV protocol checks, referral accuracy, crisis-card wording, knowledge review, storytelling |
+
+---
+
+*All data in this repository is synthetic. Lesua does not replace emergency services. In danger, call **991** (police) or **907** (ambulance).*

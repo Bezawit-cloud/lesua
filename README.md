@@ -30,6 +30,7 @@ Built for **Track 01: Reporting GBV & Accessing Support**, BRUH-ENAT Hackathon 2
 5. Start a new draft, tap **Close**, and show that it is cleared.
 
 ---
+[![Architecture diagram of bezawit-cloud/lesua](https://gitdiagram.com/bezawit-cloud/lesua/diagram.png)](https://gitdiagram.com/bezawit-cloud/lesua?utm_source=readme&utm_medium=picture)
 
 ## 1. The problem
 

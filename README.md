@@ -17,7 +17,7 @@ Built for **Track 01: Reporting GBV & Accessing Support**, BRUH-ENAT Hackathon 2
 | What | Link |
 |---|---|
 | ☎ **Live IVR** (browser simulator, demo line 8091) | https://leswa-ivr-r13s0g.freebuff.site/ |
-| **Live Telegram bot / Mini App** | https://t.me/[your_bot_username] |
+| **Live Telegram bot / Mini App** | https://t.me/[@lesua_for_her_bot] |
 | **GitHub repository** | https://github.com/Bezawit-cloud/lesua |
 | **Technical documentation** | [add link here] |
 
@@ -371,12 +371,7 @@ For Playwright, run `npx playwright install chromium` once (use `--with-deps` on
 
 Bezawit Assefa · Selenat Gashaw · Addis Legesse · Rediet Weret · Ruhama Beshada
 
-| Role | Name | Owns |
-|---|---|---|
-| Technical lead | [name] | `apps/web`, `apps/api`, deployment |
-| AI / data | [name] | Ask Lesua pipeline, retrieval, Addis adapter, guardrails, translation drafts |
-| UI/UX | [name] | Trauma-informed journeys, quick exit, cover mode, accessibility |
-| Social / legal | [name] | GBV protocol checks, referral accuracy, crisis-card wording, knowledge review, storytelling |
+
 
 ---
 
